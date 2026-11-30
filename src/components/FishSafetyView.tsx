@@ -16,10 +16,23 @@ export function FishSafetyView({ stations }: FishSafetyViewProps) {
   const [selectedStationId, setSelectedStationId] = useState<string>(
     stations[0]?.id || ""
   );
+  const [selectedReportId, setSelectedReportId] = useState(PCD_REPORT.reports[0].id);
   const [riskFilter, setRiskFilter] = useState<"all" | "low" | "moderate" | "high">(
     "all"
   );
   const [imgFailed, setImgFailed] = useState(false);
+
+  const selectedReport =
+    PCD_REPORT.reports.find((report) => report.id === selectedReportId) ??
+    PCD_REPORT.reports[0];
+  const totalSamples = PCD_REPORT.reports.reduce(
+    (total, report) => total + report.sampleCount,
+    0
+  );
+  const totalExceedances = PCD_REPORT.reports.reduce(
+    (total, report) => total + report.exceedanceCount,
+    0
+  );
 
   const selectedSpecies = useMemo(
     () =>
@@ -86,24 +99,31 @@ export function FishSafetyView({ stations }: FishSafetyViewProps) {
   if (stations.length === 0) {
     return (
       <div className="space-y-6">
-        <header>
-          <p className="text-xs font-medium text-slate-500">ข้อมูลความปลอดภัยในการบริโภค</p>
-          <h1 className="mt-1 font-display text-2xl font-bold text-slate-900">
-            ยังไม่มีผลตรวจน้ำที่ใช้ประเมินความปลอดภัยของปลาได้
+        <header className="space-y-1">
+          <p className="text-xs font-semibold text-teal-800">
+            รายงานจากกรมควบคุมมลพิษ · เก็บตัวอย่าง {PCD_REPORT.samplingDateTh}
+          </p>
+          <h1 className="font-display text-2xl font-bold text-slate-900 sm:text-3xl">
+            ผลตรวจคุณภาพน้ำที่เผยแพร่โดยหน่วยงาน
           </h1>
+          <p className="max-w-3xl text-sm leading-relaxed text-slate-600">
+            ขณะนี้ไม่มีข้อมูลสถานีแบบเรียลไทม์ แต่มีผลตรวจสารหนูในตัวอย่างน้ำจากรายงานทางการย้อนหลังให้ตรวจสอบ
+          </p>
         </header>
+
         <section
-          role="status"
+          aria-labelledby="fish-safety-data-note"
           className="rounded-xl border border-amber-200 bg-amber-50 p-5 sm:p-6"
         >
           <div className="flex items-start gap-3">
             <Info className="mt-0.5 h-5 w-5 shrink-0 text-amber-800" aria-hidden="true" />
             <div className="space-y-2">
-              <h2 className="font-semibold text-amber-950">
-                ไม่มีชุดข้อมูลสถานีที่เชื่อมต่อและตรวจสอบแหล่งที่มาได้
+              <h2 id="fish-safety-data-note" className="font-semibold text-amber-950">
+                ผลตรวจน้ำนี้ไม่ใช่ผลตรวจสารปนเปื้อนในเนื้อปลา
               </h2>
               <p className="text-sm leading-relaxed text-amber-950/85">
-                จึงยังสรุปไม่ได้ว่าปลอดภัยหรือไม่ปลอดภัย และไม่ควรใช้คำแนะนำปริมาณบริโภคหรือรายชื่อพื้นที่ในคู่มือเดิมเป็นผลตรวจจริง
+                รายงานวัดสารหนูในตัวอย่างน้ำผิวดินและเป็นข้อมูลย้อนหลัง ไม่ได้ตรวจเนื้อปลา
+                จึงใช้ยืนยันความปลอดภัยของปลา หรือกำหนดปริมาณบริโภคที่ปลอดภัยไม่ได้
               </p>
               <a
                 href={PCD_REPORT.sourceUrl}
@@ -111,9 +131,117 @@ export function FishSafetyView({ stations }: FishSafetyViewProps) {
                 rel="noreferrer"
                 className="inline-flex text-sm font-semibold text-teal-900 underline underline-offset-4"
               >
-                ดูรายงานคุณภาพน้ำที่เผยแพร่โดยกรมควบคุมมลพิษ (ไม่ใช่คำแนะนำการบริโภคปลา)
+                อ่านรายงานฉบับเต็มจากกรมควบคุมมลพิษ
               </a>
             </div>
+          </div>
+        </section>
+
+        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <div className="border-b border-slate-200 p-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold text-slate-900">
+                  ผลตรวจสารหนู (As) ตามพื้นที่รายงาน
+                </h2>
+                <p className="mt-1 text-xs text-slate-500">
+                  {PCD_REPORT.agencyTh} · {PCD_REPORT.titleTh} · {PCD_REPORT.samplingDateTh}
+                </p>
+              </div>
+              <div className="rounded-lg bg-slate-50 px-3 py-2 text-right">
+                <div className="font-mono text-lg font-bold tabular-nums text-slate-900">
+                  {totalExceedances}/{totalSamples}
+                </div>
+                <div className="text-[11px] text-slate-500">
+                  จุดเกินเกณฑ์ในรายงานนี้
+                </div>
+              </div>
+            </div>
+            <div className="mt-4 flex flex-wrap gap-2" aria-label="เลือกพื้นที่รายงาน">
+              {PCD_REPORT.reports.map((report) => (
+                <button
+                  key={report.id}
+                  type="button"
+                  aria-pressed={selectedReport.id === report.id}
+                  onClick={() => setSelectedReportId(report.id)}
+                  className={`min-h-9 rounded-lg px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 ${
+                    selectedReport.id === report.id
+                      ? "bg-teal-800 text-white"
+                      : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                  }`}
+                >
+                  {report.riverNameTh}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="p-5">
+            <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <h3 className="font-semibold text-slate-900">
+                  {selectedReport.riverNameTh}
+                </h3>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  {selectedReport.approximateAreaTh} · {selectedReport.exceedanceCount} จาก {selectedReport.sampleCount} จุดเกินเกณฑ์
+                </p>
+              </div>
+              <span className="text-xs text-slate-500">
+                เกณฑ์ As: {PCD_REPORT.standardMgL.toFixed(3)} mg/L
+              </span>
+            </div>
+
+            <div className="max-h-[430px] overflow-auto rounded-lg border border-slate-200">
+              <table className="w-full min-w-[520px] border-collapse text-left">
+                <thead className="sticky top-0 bg-slate-50 text-xs font-semibold text-slate-600">
+                  <tr>
+                    <th scope="col" className="px-3 py-2.5">รหัสจุดตรวจ</th>
+                    <th scope="col" className="px-3 py-2.5">พื้นที่ตามรายงาน</th>
+                    <th scope="col" className="px-3 py-2.5 text-right">As (mg/L)</th>
+                    <th scope="col" className="px-3 py-2.5">ผลเทียบเกณฑ์</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-xs">
+                  {selectedReport.samples.map((sample) => {
+                    const exceedsStandard =
+                      sample.arsenicMgL !== null &&
+                      sample.arsenicMgL > PCD_REPORT.standardMgL;
+                    return (
+                      <tr key={sample.code}>
+                        <th scope="row" className="whitespace-nowrap px-3 py-3 font-mono font-semibold text-slate-800">
+                          {sample.code}
+                        </th>
+                        <td className="px-3 py-3 leading-relaxed text-slate-600">
+                          {sample.localityTh}
+                        </td>
+                        <td className={`whitespace-nowrap px-3 py-3 text-right font-mono font-semibold tabular-nums ${exceedsStandard ? "text-rose-800" : "text-slate-700"}`}>
+                          {sample.arsenicMgL === null
+                            ? "< 0.010"
+                            : sample.arsenicMgL.toFixed(3)}
+                        </td>
+                        <td className="whitespace-nowrap px-3 py-3">
+                          <span className={`rounded px-2 py-1 text-[10px] font-semibold ${exceedsStandard ? "bg-rose-50 text-rose-800" : "bg-emerald-50 text-emerald-800"}`}>
+                            {exceedsStandard ? "เกินเกณฑ์" : "ต่ำกว่าเกณฑ์"}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            <p className="mt-3 text-xs leading-relaxed text-slate-500">
+              ค่า “&lt; 0.010” หมายถึงรายงานระบุว่าต่ำกว่าเกณฑ์โดยไม่ได้ให้ค่าตัวเลขที่แน่นอน
+              · <a
+                href={PCD_REPORT.sourceUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold text-teal-800 underline underline-offset-2"
+              >
+                เปิดแหล่งข้อมูลต้นฉบับ
+              </a>
+            </p>
           </div>
         </section>
       </div>

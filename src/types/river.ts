@@ -30,6 +30,7 @@ export interface MonitoringStation {
   summaryTh: string;
   fishAdvisoryTh: string;
   history: HistoricalReading[];
+  isSimulated?: boolean;
 }
 
 export interface RiverAlertItem {

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { AlertTriangle } from "lucide-react";
 import { AlertSystemView } from "./components/AlertSystemView";
 import { FishSafetyView } from "./components/FishSafetyView";
 import { ReportAndMediaView } from "./components/ReportAndMediaView";
@@ -6,6 +7,7 @@ import { RiverLogo } from "./components/RiverLogo";
 import { RiskMapView } from "./components/RiskMapView";
 import { TopBar, type AppSection } from "./components/TopBar";
 import { WaterCheckView } from "./components/WaterCheckView";
+import { SIMULATED_STATIONS } from "./data/simulatedStations";
 import type {
   CitizenReport,
   MonitoringStation,
@@ -68,6 +70,9 @@ export default function App() {
     };
   }, []);
 
+  const usingSimulatedStations = !loading && !loadError && stations.length === 0;
+  const dashboardStations = usingSimulatedStations ? SIMULATED_STATIONS : stations;
+
   const criticalAlertCount = useMemo(
     () => alerts.filter((a) => a.severity === "critical").length,
     [alerts]
@@ -93,6 +98,22 @@ export default function App() {
       />
 
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-7 sm:px-6 sm:py-9 lg:px-8">
+        {usingSimulatedStations && (
+          <section
+            role="note"
+            aria-label="คำเตือนข้อมูลจำลอง"
+            className="mb-6 flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950"
+          >
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-800" aria-hidden="true" />
+            <div>
+              <h2 className="text-sm font-bold">ข้อมูลจำลองเพื่อสาธิตเท่านั้น</h2>
+              <p className="mt-1 text-xs leading-relaxed">
+                ตัวเลขบนหน้าตรวจคุณภาพน้ำเป็นข้อมูลสังเคราะห์ ไม่ใช่ผลตรวจจากหน่วยงานหรือสถานีจริง
+                ห้ามใช้ตัดสินความปลอดภัย การดื่ม หรือการใช้น้ำ ข้อมูลรายงานทางการจะแสดงแยกพร้อมแหล่งอ้างอิงและวันที่เก็บตัวอย่าง
+              </p>
+            </div>
+          </section>
+        )}
         {loadError && (
           <div role="alert" className="mb-6 flex items-center justify-between gap-4 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
             <span>{loadError}</span>
@@ -108,8 +129,9 @@ export default function App() {
 
         {activeSection === "water-check" && (
           <WaterCheckView
-            stations={stations}
+            stations={dashboardStations}
             loading={loading}
+            simulated={usingSimulatedStations}
             onNavigate={handleNavigate}
             onInspectOnMap={handleInspectOnMap}
           />

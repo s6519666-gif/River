@@ -17,6 +17,7 @@ import type { AppSection } from "./TopBar";
 interface WaterCheckViewProps {
   stations: MonitoringStation[];
   loading: boolean;
+  simulated: boolean;
   onNavigate: (section: AppSection) => void;
   onInspectOnMap: (stationId: string) => void;
 }
@@ -60,6 +61,7 @@ const SAMPLE_PRESETS = [
 export function WaterCheckView({
   stations,
   loading,
+  simulated,
   onNavigate,
   onInspectOnMap,
 }: WaterCheckViewProps) {
@@ -203,18 +205,19 @@ export function WaterCheckView({
         <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 sm:p-8 flex flex-col justify-between">
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 font-medium">
-              <span>รายงานจากแหล่งข้อมูลสาธารณะที่ตรวจสอบได้</span>
+              <span>{simulated ? "โหมดสาธิต: ข้อมูลสังเคราะห์" : "รายงานจากแหล่งข้อมูลสาธารณะที่ตรวจสอบได้"}</span>
               <span aria-hidden="true">·</span>
-              <span>ไม่มีข้อมูลสถานีแบบเรียลไทม์ที่เชื่อมต่อ</span>
+              <span>{simulated ? "ไม่มี feed ผลตรวจจริงที่เชื่อมต่อ" : "ข้อมูลอาจไม่ใช่ข้อมูลเรียลไทม์"}</span>
             </div>
 
             <h1 className="font-display text-3xl sm:text-4xl font-bold text-slate-900 leading-tight [text-wrap:balance] max-w-2xl">
-              ดูรายงานคุณภาพน้ำพร้อมแหล่งอ้างอิงและวันที่เก็บตัวอย่าง
+              {simulated ? "ตัวอย่างแดชบอร์ดตรวจคุณภาพน้ำ" : "ดูรายงานคุณภาพน้ำพร้อมแหล่งอ้างอิงและวันที่เก็บตัวอย่าง"}
             </h1>
 
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
-              แสดงเฉพาะผลตรวจที่มีหน่วยงานและวันที่อ้างอิงชัดเจน ขณะนี้ไม่มี feed ผลตรวจสถานีล่าสุด
-              การไม่มีข้อมูลไม่ใช่หลักฐานว่าน้ำปลอดภัยหรือปนเปื้อน
+              {simulated
+                ? "ตัวเลขในตารางและกราฟสร้างขึ้นเพื่อสาธิตการใช้งานเท่านั้น ไม่ใช่ผลตรวจจากแม่น้ำหรือหน่วยงานจริง และห้ามใช้ประเมินความปลอดภัยของน้ำ"
+                : "แสดงผลตรวจที่มีหน่วยงานและวันที่อ้างอิงชัดเจน การไม่มีข้อมูลไม่ใช่หลักฐานว่าน้ำปลอดภัยหรือปนเปื้อน"}
             </p>
           </div>
 
@@ -257,10 +260,10 @@ export function WaterCheckView({
             <div className="text-xs text-slate-200 font-medium flex items-center gap-2">
               <span>ภาพประกอบ</span>
               <span aria-hidden="true">·</span>
-              <span className="font-mono tabular-nums">ไม่ใช่ข้อมูลสด</span>
+              <span>{simulated ? "ข้อมูลจำลอง · ไม่ใช่ผลตรวจจริง" : "ไม่ใช่ข้อมูลสด"}</span>
             </div>
             <p className="text-sm sm:text-base font-semibold text-white mt-1">
-              ดูผลตรวจที่มีแหล่งข้อมูลและวันที่ระบุไว้ชัดเจน
+              {simulated ? "ทดลองดูแดชบอร์ดด้วยข้อมูลสังเคราะห์" : "ดูผลตรวจที่มีแหล่งข้อมูลและวันที่ระบุไว้ชัดเจน"}
             </p>
           </div>
         </div>
@@ -272,20 +275,20 @@ export function WaterCheckView({
         className="grid grid-cols-2 lg:grid-cols-4 gap-4"
       >
         <div className="bg-white border border-slate-200 rounded-xl p-5">
-          <div className="text-xs text-slate-500 font-medium">สถานีตรวจวัดทั้งหมด</div>
+          <div className="text-xs text-slate-500 font-medium">{simulated ? "จุดสาธิตทั้งหมด" : "สถานีตรวจวัดทั้งหมด"}</div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-3xl font-mono font-bold tabular-nums text-slate-900">
               {kpis.total === 0 ? "—" : kpis.total}
             </span>
-            <span className="text-xs text-slate-500">สถานีที่เชื่อมต่อ</span>
+            <span className="text-xs text-slate-500">{simulated ? "จุดข้อมูลจำลอง" : "สถานีที่เชื่อมต่อ"}</span>
           </div>
           <div className="mt-1.5 text-xs text-slate-500">
-            {kpis.total === 0 ? "ยังไม่มี feed ข้อมูลสถานีที่ยืนยัน" : "จำนวนสถานีในข้อมูลที่เชื่อมต่อ"}
+            {simulated ? "ข้อมูลสังเคราะห์เพื่อสาธิตเท่านั้น" : kpis.total === 0 ? "ยังไม่มี feed ข้อมูลสถานีที่ยืนยัน" : "จำนวนสถานีในข้อมูลที่เชื่อมต่อ"}
           </div>
         </div>
 
         <div className="bg-white border border-slate-200 rounded-xl p-5">
-          <div className="text-xs text-slate-500 font-medium">จุดเกินเกณฑ์ / เฝ้าระวัง</div>
+              <div className="text-xs text-slate-500 font-medium">{simulated ? "จุดจำลองเกิน/ใกล้ค่าอ้างอิง" : "จุดเกินเกณฑ์ / เฝ้าระวัง"}</div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-3xl font-mono font-bold tabular-nums text-rose-700">
               {kpis.total === 0 ? "—" : kpis.flagged}
@@ -295,7 +298,7 @@ export function WaterCheckView({
             </span>
           </div>
           <div className="mt-1.5 text-xs text-slate-500">
-            {kpis.total === 0 ? "ไม่สามารถสรุปสถานะความปลอดภัยได้" : "ตามข้อมูลสถานีที่เชื่อมต่อ"}
+            {simulated ? "นับจากสถานะตัวอย่างเท่านั้น ไม่ใช่สถานการณ์จริง" : kpis.total === 0 ? "ไม่สามารถสรุปสถานะความปลอดภัยได้" : "ตามข้อมูลสถานีที่เชื่อมต่อ"}
           </div>
         </div>
 
@@ -308,7 +311,7 @@ export function WaterCheckView({
             <span className="text-xs font-mono text-slate-500">mg/L</span>
           </div>
           <div className="mt-1.5 text-xs text-slate-500 font-medium">
-            {kpis.total === 0 ? "ยังไม่มีข้อมูลตรวจวัด" : "ค่าสูงสุดจากข้อมูลสถานีที่เชื่อมต่อ"}
+            {simulated ? "ค่าสูงสุดในข้อมูลจำลองเท่านั้น" : kpis.total === 0 ? "ยังไม่มีข้อมูลตรวจวัด" : "ค่าสูงสุดจากข้อมูลสถานีที่เชื่อมต่อ"}
           </div>
         </div>
 
@@ -321,7 +324,7 @@ export function WaterCheckView({
             <span className="text-xs font-mono text-slate-500">mg/L</span>
           </div>
           <div className="mt-1.5 text-xs text-slate-500 font-medium">
-            {kpis.total === 0 ? "ยังไม่มีข้อมูลตรวจวัด" : "ค่าสูงสุดจากข้อมูลสถานีที่เชื่อมต่อ"}
+            {simulated ? "ค่าสูงสุดในข้อมูลจำลองเท่านั้น" : kpis.total === 0 ? "ยังไม่มีข้อมูลตรวจวัด" : "ค่าสูงสุดจากข้อมูลสถานีที่เชื่อมต่อ"}
           </div>
         </div>
       </section>
@@ -332,10 +335,10 @@ export function WaterCheckView({
           <div className="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="text-lg font-bold text-slate-900">
-                ตารางตรวจวัดคุณภาพน้ำรายสถานี
+                {simulated ? "ตารางตัวอย่างการตรวจวัดคุณภาพน้ำ" : "ตารางตรวจวัดคุณภาพน้ำรายสถานี"}
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                แสดงเฉพาะสถานีที่มีแหล่งข้อมูลอ้างอิงและวันที่ตรวจวัด
+                {simulated ? "ข้อมูลสังเคราะห์เพื่อทดสอบหน้าจอ ไม่ใช่ผลตรวจจริงหรือข้อมูลจากสถานีจริง" : "แสดงเฉพาะสถานีที่มีแหล่งข้อมูลอ้างอิงและวันที่ตรวจวัด"}
               </p>
             </div>
 
@@ -374,6 +377,7 @@ export function WaterCheckView({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="ค้นหาชื่อสถานี แม่น้ำ หรือจังหวัด..."
+                aria-label="ค้นหาชื่อสถานี แม่น้ำ หรือจังหวัด"
                 className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-teal-700"
               />
             </div>
@@ -402,11 +406,11 @@ export function WaterCheckView({
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-semibold text-slate-500">
-                    <th className="py-3 px-4">สถานี / แม่น้ำ</th>
+                    <th className="py-3 px-4">{simulated ? "จุดสาธิต / แม่น้ำ" : "สถานี / แม่น้ำ"}</th>
                     <th className="py-3 px-3 text-right">ปรอท (Hg)</th>
                     <th className="py-3 px-3 text-right">ตะกั่ว (Pb)</th>
                     <th className="py-3 px-3 text-right">DO</th>
-                    <th className="py-3 px-4">สถานะ</th>
+                    <th className="py-3 px-4">{simulated ? "สถานะตัวอย่าง" : "สถานะ"}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-sm">
@@ -462,7 +466,7 @@ export function WaterCheckView({
                           {st.dissolvedOxygenMgL.toFixed(1)}
                         </td>
                         <td className="py-3 px-4">
-                          <StatusBadge status={st.status} />
+                          <StatusBadge status={st.status} simulated={st.isSimulated} />
                         </td>
                       </tr>
                     );
@@ -487,7 +491,7 @@ export function WaterCheckView({
                   {activeStation.nameTh}
                 </h3>
               </div>
-              <StatusBadge status={activeStation.status} />
+              <StatusBadge status={activeStation.status} simulated={activeStation.isSimulated} />
             </div>
 
             <p className="text-sm text-slate-600 leading-relaxed">
@@ -556,7 +560,7 @@ export function WaterCheckView({
             <div>
               <div className="flex items-center justify-between text-xs mb-2">
                 <span className="font-semibold text-slate-800">
-                  แนวโน้มค่าสารปรอท (Hg) ย้อนหลัง 14 วัน
+                  {simulated ? "แนวโน้มปรอท (Hg) · จุดข้อมูลจำลอง 14 ชุด" : "แนวโน้มค่าสารปรอท (Hg) ย้อนหลัง 14 วัน"}
                 </span>
                 <span className="text-rose-700 font-mono">
                   เส้นประ = เกณฑ์สูงสุด 0.0020 mg/L
@@ -670,7 +674,7 @@ export function WaterCheckView({
                   {hoveredIndex !== null && hgPoints[hoveredIndex] ? (
                     <>
                       <span className="font-semibold text-slate-900">
-                        วันที่ {hgPoints[hoveredIndex].date}
+                        {simulated ? `ข้อมูล ${hgPoints[hoveredIndex].date}` : `วันที่ ${hgPoints[hoveredIndex].date}`}
                       </span>
                       <span className="font-mono tabular-nums">
                         Hg {hgPoints[hoveredIndex].mercuryMgL.toFixed(4)} mg/L · Pb{" "}
@@ -680,7 +684,7 @@ export function WaterCheckView({
                     </>
                   ) : (
                     <>
-                      <span>เลื่อนเมาส์บนจุดข้อมูลเพื่อดูค่าตรวจวัดรายวัน</span>
+                      <span>{simulated ? "เลื่อนเมาส์เพื่อดูค่าตัวอย่างแต่ละชุด" : "เลื่อนเมาส์บนจุดข้อมูลเพื่อดูค่าตรวจวัดรายวัน"}</span>
                       <span className="font-mono tabular-nums">
                         ล่าสุด {activeStation.mercuryMgL.toFixed(4)} mg/L
                       </span>
@@ -697,13 +701,19 @@ export function WaterCheckView({
                 </span>
                 {activeStation.fishAdvisoryTh}
               </div>
-              <button
-                type="button"
-                onClick={() => onInspectOnMap(activeStation.id)}
-                className="px-3.5 py-2 text-xs font-semibold text-teal-800 bg-white border border-slate-200 rounded-lg hover:bg-slate-100 whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                ดูตำแหน่งบนแผนที่
-              </button>
+              {simulated ? (
+                <p className="max-w-xs text-xs leading-relaxed text-slate-500">
+                  จุดและพิกัดในชุดนี้เป็นเพียงตัวอย่าง ไม่ได้แสดงเป็นสถานีจริงบนแผนที่
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onInspectOnMap(activeStation.id)}
+                  className="px-3.5 py-2 text-xs font-semibold text-teal-800 bg-white border border-slate-200 rounded-lg hover:bg-slate-100 whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  ดูตำแหน่งบนแผนที่
+                </button>
+              )}
             </div>
           </div>
         )}
